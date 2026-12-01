@@ -4,8 +4,6 @@
 
 ## Подключение
 
-Установите роль под именем lighthouse через requirements.yml. В playbook используйте:
-
 ```yaml
 - name: Serve LightHouse
   hosts: lighthouse
