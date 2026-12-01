@@ -15,7 +15,7 @@
 - name: Inspect downloaded archive
   ansible.builtin.stat:
     path: "{{ lighthouse_archive_path }}"
-  register: lh_archive
+  register: lighthouse_archive
 - name: Ensure static site parent directory exists
   ansible.builtin.file:
     path: "{{ lighthouse_web_parent }}"
@@ -26,7 +26,7 @@
 - name: Inspect actual static site parent directory
   ansible.builtin.stat:
     path: "{{ lighthouse_web_parent }}"
-  register: lh_web_root
+  register: lighthouse_web_root
 - name: Extract versioned static site
   ansible.builtin.unarchive:
     src: "{{ lighthouse_archive_path }}"
@@ -34,13 +34,13 @@
     remote_src: true
     owner: root
     group: root
-  when: not ansible_check_mode or (lh_archive.stat.isreg | default(false) and lh_web_root.stat.isdir | default(false))
+  when: not ansible_check_mode or (lighthouse_archive.stat.isreg | default(false) and lighthouse_web_root.stat.isdir | default(false))
 - name: Inspect Nginx installation
   ansible.builtin.stat:
     path: /etc/nginx/conf.d
-  register: nginx_dir
+  register: lighthouse_nginx_dir
 - name: Configure installed Nginx
-  when: not ansible_check_mode or nginx_dir.stat.exists
+  when: not ansible_check_mode or lighthouse_nginx_dir.stat.exists
   block:
     - name: Disable distribution default site
       ansible.builtin.file:
@@ -68,8 +68,8 @@
   ansible.builtin.uri:
     url: "http://127.0.0.1:{{ lighthouse_port }}/"
     return_content: true
-  register: lh_page
-  failed_when: "lh_page.status != 200 or '<title>LightHouse</title>' not in lh_page.content"
+  register: lighthouse_page
+  failed_when: "lighthouse_page.status != 200 or '<title>LightHouse</title>' not in lighthouse_page.content"
   when: not ansible_check_mode
 - name: Verify ClickHouse through Nginx
   ansible.builtin.uri:
@@ -77,6 +77,6 @@
     method: POST
     body: SELECT 1
     return_content: true
-  register: lh_sql
-  failed_when: "lh_sql.status != 200 or lh_sql.content | trim != '1'"
+  register: lighthouse_sql
+  failed_when: "lighthouse_sql.status != 200 or lighthouse_sql.content | trim != '1'"
   when: not ansible_check_mode
